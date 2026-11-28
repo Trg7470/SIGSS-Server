@@ -145,6 +145,7 @@ class PlanificacionFamiliarService {
      * @param {string} filtros.fecha_inicial - 'YYYY-MM-DD'.
      * @param {string} filtros.fecha_final   - 'YYYY-MM-DD'.
      * @param {string} [filtros.busqueda]    - Texto libre (nombre, CURP o folio).
+     * @param {string} [filtros.prestador]   - CURP del médico que registró la consulta.
      * @param {number} [filtros.pagina=1]
      * @param {number} [filtros.limite=10]
      * @returns {Promise<{registros: object[], total: number, pagina: number, limite: number}>}
@@ -154,6 +155,7 @@ class PlanificacionFamiliarService {
             fecha_inicial,
             fecha_final,
             busqueda = '',
+            prestador = '',
             pagina = 1,
             limite = 10,
         } = filtros || {};
@@ -171,6 +173,12 @@ class PlanificacionFamiliarService {
             : '';
         const parametros_busqueda = hay_busqueda ? [comodin, comodin, comodin] : [];
 
+        const texto_prestador = String(prestador).trim();
+        const hay_prestador = texto_prestador.length > 0;
+
+        const filtro_prestador_sql = hay_prestador ? 'AND curp_prestador = ?' : '';
+        const parametros_prestador = hay_prestador ? [texto_prestador] : [];
+
         const pagina_segura = Math.max(1, Number(pagina) || 1);
         const limite_seguro = Math.max(1, Number(limite) || 10);
         const offset = (pagina_segura - 1) * limite_seguro;
@@ -180,8 +188,9 @@ class PlanificacionFamiliarService {
             `SELECT COUNT(*) AS total
              FROM vista_planificacion_familiar
              WHERE fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql}`,
-            [fecha_inicial, fecha_final, ...parametros_busqueda]
+             ${filtro_busqueda_sql}
+             ${filtro_prestador_sql}`,
+            [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador]
         );
         const total = filas_total[0].total;
 
@@ -190,6 +199,11 @@ class PlanificacionFamiliarService {
         // vista_planificacion_familiar, que no sabe nada de Notas_Medicas):
         // NULL si esta consulta todavía no tiene una, para que el frontend
         // sepa si mostrar el botón o no.
+        const filtro_busqueda_sql_vpf = hay_busqueda
+            ? 'AND (vpf.nombre_paciente LIKE ? OR vpf.curp LIKE ? OR vpf.folio_receta LIKE ?)'
+            : '';
+        const filtro_prestador_sql_vpf = hay_prestador ? 'AND vpf.curp_prestador = ?' : '';
+
         const [registros] = await mysqlPool.query(
             `SELECT
                 vpf.id_consulta,
@@ -205,10 +219,11 @@ class PlanificacionFamiliarService {
              FROM vista_planificacion_familiar vpf
              LEFT JOIN Notas_Medicas nm ON nm.Consultas_Id_Consulta = vpf.id_consulta
              WHERE vpf.fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql}
+             ${filtro_busqueda_sql_vpf}
+             ${filtro_prestador_sql_vpf}
              ORDER BY vpf.fecha DESC, vpf.id_consulta DESC
              LIMIT ? OFFSET ?`,
-            [fecha_inicial, fecha_final, ...parametros_busqueda, limite_seguro, offset]
+            [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador, limite_seguro, offset]
         );
 
         return {

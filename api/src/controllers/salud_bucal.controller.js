@@ -14,11 +14,12 @@ class SaludBucalController {
 
     static async buscar_historial(req, res) {
         try {
-            const { fecha_inicial, fecha_final, busqueda, pagina, limite } = req.query;
+            const { fecha_inicial, fecha_final, busqueda, prestador, pagina, limite } = req.query;
             const resultado = await SaludBucalService.buscar_historial({
                 fecha_inicial,
                 fecha_final,
                 busqueda,
+                prestador,
                 pagina,
                 limite,
             });

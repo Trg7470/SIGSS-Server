@@ -11,13 +11,15 @@ class PlanificacionFamiliarController {
             res.status(500).json({ success: false, error: 'Error al registrar la planificación familiar' });
         }
     }
-        static async buscar_historial(req, res) {
+
+    static async buscar_historial(req, res) {
         try {
-            const { fecha_inicial, fecha_final, busqueda, pagina, limite } = req.query;
+            const { fecha_inicial, fecha_final, busqueda, prestador, pagina, limite } = req.query;
             const resultado = await PlanificacionFamiliarService.buscar_historial({
                 fecha_inicial,
                 fecha_final,
                 busqueda,
+                prestador,
                 pagina,
                 limite,
             });

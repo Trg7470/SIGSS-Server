@@ -133,6 +133,7 @@ class DeteccionesService {
      * @param {string} filtros.fecha_inicial - 'YYYY-MM-DD'.
      * @param {string} filtros.fecha_final   - 'YYYY-MM-DD'.
      * @param {string} [filtros.busqueda]    - Texto libre (nombre, CURP o folio).
+     * @param {string} [filtros.prestador]   - CURP del médico que registró la consulta.
      * @param {number} [filtros.pagina=1]
      * @param {number} [filtros.limite=10]
      */
@@ -141,6 +142,7 @@ class DeteccionesService {
             fecha_inicial,
             fecha_final,
             busqueda = '',
+            prestador = '',
             pagina = 1,
             limite = 10,
         } = filtros || {};
@@ -158,6 +160,12 @@ class DeteccionesService {
             : '';
         const parametros_busqueda = hay_busqueda ? [comodin, comodin, comodin] : [];
 
+        const texto_prestador = String(prestador).trim();
+        const hay_prestador = texto_prestador.length > 0;
+
+        const filtro_prestador_sql = hay_prestador ? 'AND curp_prestador = ?' : '';
+        const parametros_prestador = hay_prestador ? [texto_prestador] : [];
+
         const pagina_segura = Math.max(1, Number(pagina) || 1);
         const limite_seguro = Math.max(1, Number(limite) || 10);
         const offset = (pagina_segura - 1) * limite_seguro;
@@ -166,10 +174,16 @@ class DeteccionesService {
             `SELECT COUNT(*) AS total
              FROM vista_detecciones
              WHERE fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql}`,
-            [fecha_inicial, fecha_final, ...parametros_busqueda]
+             ${filtro_busqueda_sql}
+             ${filtro_prestador_sql}`,
+            [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador]
         );
         const total = filas_total[0].total;
+
+        const filtro_busqueda_sql_vd = hay_busqueda
+            ? 'AND (vd.nombre_paciente LIKE ? OR vd.curp LIKE ? OR vd.folio_receta LIKE ?)'
+            : '';
+        const filtro_prestador_sql_vd = hay_prestador ? 'AND vd.curp_prestador = ?' : '';
 
         const [registros] = await mysqlPool.query(
             `SELECT
@@ -184,10 +198,11 @@ class DeteccionesService {
                 vd.curp
              FROM vista_detecciones vd
              WHERE vd.fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql}
+             ${filtro_busqueda_sql_vd}
+             ${filtro_prestador_sql_vd}
              ORDER BY vd.fecha DESC, vd.id_consulta DESC
              LIMIT ? OFFSET ?`,
-            [fecha_inicial, fecha_final, ...parametros_busqueda, limite_seguro, offset]
+            [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador, limite_seguro, offset]
         );
 
         return {

@@ -16,12 +16,14 @@ const DeteccionesRoutes = require('./detecciones.routes');
 const UsuariosRoutes = require('./usuarios.routes');
 const RolesRoutes = require('./roles.routes');
 const TipoPersonalRoutes = require('./tipo_personal.routes');
+const EstadisticasRoutes = require('./estadisticas.routes');
 
 router.use('/modules/nota-medica', NotaMedicaRoutes);
 router.use('/modules/planificacion-familiar', PlanificacionFamiliarRoutes);
 router.use('/modules/consulta-externa', ConsultaExternaRoutes);
 router.use('/modules/salud-bucal', SaludBucalRoutes);
 router.use('/modules/detecciones', DeteccionesRoutes);
+router.use('/modules/estadisticas', EstadisticasRoutes);
 
 router.use('/tipo-personal', TipoPersonalRoutes);
 router.use('/roles', RolesRoutes);

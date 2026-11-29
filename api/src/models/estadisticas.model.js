@@ -151,7 +151,7 @@ class Estadisticas {
 
         const [rows] = await mysqlPool.query(`
             SELECT
-                med.Nombre AS medicamento,
+                med.Nombre_Generico AS medicamento,
                 COUNT(*) AS total
             FROM Nota_Medica_Tratamientos nmt
             INNER JOIN Notas_Medicas nm

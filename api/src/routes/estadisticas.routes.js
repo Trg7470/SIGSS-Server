@@ -69,4 +69,11 @@ router.get(
     EstadisticasController.detecciones
 );
 
+router.get(
+    '/exportar',
+    verificarToken,
+    verificarRol(ID_ROL_ADMINISTRADOR, ID_ROL_JEFE_JURISDICCION),
+    EstadisticasController.exportar_estadisticas
+);
+
 module.exports = router;

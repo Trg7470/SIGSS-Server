@@ -10,6 +10,7 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
+    "excelize-wasm": "^0.1.4",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "jszip": "^3.10.1",

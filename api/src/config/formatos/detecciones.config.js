@@ -180,8 +180,12 @@ module.exports = {
             // ITS
             its_grupo_poblacional: campo('BH'),
             its_resultado_b24x: campo('BI'),
-            its_resultado_a539: campo('BJ', 0, limpia_si_vacio),
-            its_tipo_prueba_id: campo('BJ', 2, limpia_si_vacio),
+            // Ileana combinó estas celdas en la plantilla y el numerito de
+            // la pregunta (10 / 15) ya queda impreso en ellas, así que se
+            // conserva igual que Peso/Talla: "titulo" lee la etiqueta
+            // existente y la respeta junto al valor.
+            its_resultado_a539: campo('BJ', 0, { ...con_titulo, ...limpia_si_vacio }),
+            its_tipo_prueba_id: campo('BJ', 2, { ...con_titulo, ...limpia_si_vacio }),
             its_resultado_gonorrea: campo('BK'),
             its_resultado_hepatitis_b: campo('BL'),
             its_resultado_herpes_genital: campo('BM'),
@@ -189,8 +193,10 @@ module.exports = {
             its_resultado_vph: campo('BO'),
 
             // Cáncer / violencia / síndrome de Turner
-            cancer_cervicouterino_realizado: campo('BP', 0, limpia_si_vacio),
-            cancer_cervicouterino_resultado: campo('BP', 2, limpia_si_vacio),
+            // Mismo caso que A539: celdas combinadas con el numerito de la
+            // pregunta (11 / 7) ya impreso, que se conserva junto al valor.
+            cancer_cervicouterino_realizado: campo('BP', 0, { ...con_titulo, ...limpia_si_vacio }),
+            cancer_cervicouterino_resultado: campo('BP', 2, { ...con_titulo, ...limpia_si_vacio }),
             exploracion_cancer_mama_id: campo('BQ'),
             violencia_sexual: campo('BR'),
             violencia_mujeres_15_anos: campo('BS'),

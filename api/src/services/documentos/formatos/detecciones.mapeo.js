@@ -74,7 +74,10 @@ module.exports = {
     temperatura: { columna: 'temperatura' },
     saturacion_oxigeno: { columna: 'saturacion_oxigeno' },
     // La plantilla solo tiene una celda para glucosa + ayuno juntos.
-    // Si falta uno de los dos, se muestra solo el que haya.
+    // Si falta uno de los dos, se muestra solo el que haya. Se omite el
+    // prefijo "Ayuno:" (celda muy angosta tras combinarla; el encabezado ya
+    // dice "GLUCOSA Y AYUNO (SI/NO)", así que basta con el Si/No solo):
+    // ej. "90 mg/dL / No".
     glucosa_y_ayuno: {
         calcular: (fila) => {
             const partes = [];
@@ -82,7 +85,7 @@ module.exports = {
                 partes.push(`${fila.glucosa} mg/dL`);
             }
             if (fila.glucosa_ayuno !== null && fila.glucosa_ayuno !== undefined) {
-                partes.push(fila.glucosa_ayuno ? 'Ayuno: Si' : 'Ayuno: No');
+                partes.push(fila.glucosa_ayuno ? 'Si' : 'No');
             }
             return partes.length ? partes.join(' / ') : undefined;
         },
@@ -150,9 +153,11 @@ module.exports = {
     its_resultado_b24x: { columna: 'its_resultado_b24x' },
     its_resultado_a539: { columna: 'its_resultado_a539' },
     // Tipo de prueba (15. TIPO DE PRUEBA: 1.TREPONÉMICA, 2.NO TREPONÉMICA).
-    // Tipo_Prueba no tiene FK a un Cat_ en el esquema, así que no se
-    // resuelve en la vista; se agregó a catalogos.json como 'tipo_prueba'.
-    its_tipo_prueba_id: { columna: 'its_tipo_prueba_id', catalogo: 'tipo_prueba' },
+    // La celda de la plantilla quedó muy chica tras combinarla con el
+    // resultado de A539, así que aquí se manda el número de la clave
+    // (1 o 2) en vez del texto del catálogo, conservando el título "15"
+    // ya impreso (ver detecciones.config.js, con_titulo).
+    its_tipo_prueba_id: { columna: 'its_tipo_prueba_id' },
     its_resultado_gonorrea: { columna: 'its_resultado_gonorrea' },
     its_resultado_hepatitis_b: { columna: 'its_resultado_hepatitis_b' },
     its_resultado_herpes_genital: { columna: 'its_resultado_herpes_genital' },
@@ -160,8 +165,12 @@ module.exports = {
     its_resultado_vph: { columna: 'its_resultado_vph' },
 
     // --- Cáncer / violencia / síndrome de Turner ---
-    cancer_cervicouterino_realizado: { columna: 'cancer_cervicouterino_realizado', catalogo: 'cancer_cervicouterino' },
-    cancer_cervicouterino_resultado: { columna: 'cancer_cervicouterino_resultado', catalogo: 'resultado_deteccion' },
+    // Igual que its_tipo_prueba_id: celdas muy chicas tras combinarlas, así
+    // que se manda el número de la clave (0 o 1) en vez del texto del
+    // catálogo, conservando los títulos "11" y "7" ya impresos (ver
+    // detecciones.config.js, con_titulo).
+    cancer_cervicouterino_realizado: { columna: 'cancer_cervicouterino_realizado' },
+    cancer_cervicouterino_resultado: { columna: 'cancer_cervicouterino_resultado' },
     exploracion_cancer_mama_id: { columna: 'exploracion_cancer_mama_id', catalogo: 'exploracion_cancer_mama' },
     // Violencia Sexual y Violencia Mujeres 15+ son ambas un resultado de
     // detección (pregunta 7: 0.Positivo, 1.Negativo), confirmado con Ileana.

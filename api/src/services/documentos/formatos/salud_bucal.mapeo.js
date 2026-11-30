@@ -49,8 +49,12 @@ module.exports = {
     indigena: { columna: 'indigena', booleano: true },
 
     // --- Mediciones ---
-    // La plantilla solo tiene una celda para los dos valores juntos.
-    // Si falta uno de los dos, se muestra solo el que haya.
+    // La celda de la plantilla queda combinada en una sola (M, las 4 filas
+    // del bloque), con las etiquetas "Peso"/"Talla" impresas aparte en la
+    // columna N (dos sub-filas). Para que cada valor quede a la altura de
+    // su etiqueta se escriben en líneas separadas (salto de línea) en vez
+    // de fusionarlos en un solo renglón con "/". Si falta uno de los dos,
+    // se muestra solo el que haya.
     peso_talla: {
         calcular: (fila) => {
             const partes = [];
@@ -60,7 +64,7 @@ module.exports = {
             if (fila.talla !== null && fila.talla !== undefined) {
                 partes.push(`${fila.talla} cm`);
             }
-            return partes.length ? partes.join(' / ') : undefined;
+            return partes.length ? partes.join('\n') : undefined;
         },
     },
     cintura: { columna: 'cintura' },
@@ -70,7 +74,21 @@ module.exports = {
     frecuencia_respiratoria: { columna: 'frecuencia_respiratoria' },
     temperatura: { columna: 'temperatura' },
     saturacion_oxigeno: { columna: 'saturacion_oxigeno' },
-    glucosa_ayuno: { columna: 'glucosa_ayuno', booleano: true },
+    // La plantilla solo tiene una celda para glucosa + ayuno juntos (igual
+    // que en Detecciones). Se omite el prefijo "Ayuno:" por el mismo
+    // motivo (celda angosta): ej. "90 mg/dL / No".
+    glucosa_ayuno: {
+        calcular: (fila) => {
+            const partes = [];
+            if (fila.glucosa !== null && fila.glucosa !== undefined) {
+                partes.push(`${fila.glucosa} mg/dL`);
+            }
+            if (fila.glucosa_ayuno !== null && fila.glucosa_ayuno !== undefined) {
+                partes.push(fila.glucosa_ayuno ? 'Si' : 'No');
+            }
+            return partes.length ? partes.join(' / ') : undefined;
+        },
+    },
 
     // --- Contexto de la consulta ---
     primera_vez_anio: { columna: 'primera_vez_anio' },
@@ -126,20 +144,30 @@ module.exports = {
     // --- Promoción de la salud ---
     consulta_integrada_linea_vida: { columna: 'consulta_integrada_linea_vida', booleano: true },
     presenta_cartilla: { columna: 'presenta_cartilla', booleano: true },
-    esquema_vacunacion: { columna: 'esquema_vacunacion_id', catalogo: 'esquema_vacunacion' },
+    // 6. ESQUEMA DE VACUNACIÓN: 0.ESQUEMA INCOMPLETO, 1.ESQUEMA COMPLETO.
+    // Celda chica: se manda el número de la clave en vez del texto.
+    esquema_vacunacion: { columna: 'esquema_vacunacion_id' },
 
     // --- Referencia, contrarreferencia y teleconsulta ---
     // BC = "¿Fue referido?" (Si/No). El instructivo de esta hoja no trae
     // catálogo de motivo de referido (a diferencia de Consulta Externa),
     // por eso aquí es booleano y no se resuelve contra Cat_Referido_Motivo.
     referido: { columna: 'referido', booleano: true },
+    // 7. REFERIDO A: 1.PRIMER NIVEL ... 88.OTRO — se manda el número de la
+    // clave (ya viene así desde la vista), conservando el título "7" ya
+    // impreso en la celda (ver salud_bucal.config.js, con_titulo).
     referido_nivel: { columna: 'referido_nivel' },
-    referido_especialidad: { columna: 'referido_especialidad' },
+    // 8. ESPECIALIDAD = SERVICIO: el instructivo indica que esta celda
+    // lleva el número del Servicio de la consulta, no un catálogo propio
+    // de especialidad — se reutiliza el mismo valor que ya se manda a
+    // "servicio" (confirmado con Ileana).
+    referido_especialidad: { columna: 'servicio' },
     contrarreferido: { columna: 'contrarreferido', booleano: true },
     teleconsulta_unidad: { columna: 'teleconsulta_unidad', booleano: true },
     teleconsulta_interpretacion_a: { columna: 'teleconsulta_interpretacion_a' },
     teleconsulta_interpretacion_b: { columna: 'teleconsulta_interpretacion_b' },
-    teleconsulta_modalidad: { columna: 'teleconsulta_modalidad_id', catalogo: 'modalidad' },
+    // 10. MODALIDAD: 1.EN TIEMPO REAL, 2.DIFERIDA — número en vez de texto.
+    teleconsulta_modalidad: { columna: 'teleconsulta_modalidad_id' },
     fecha_proxima_cita: {
         calcular: (fila) => {
             const fecha = fila.fecha_proxima_cita;

@@ -30,13 +30,7 @@ class Catalogos
         );
         return rows;
     }
-    /**
-     * Autocompletado de diagnósticos CIE-10: coincidencia parcial tanto por
-     * Nombre como por Clave (ej. "A00", "E119"), para que sirva igual si el
-     * médico escribe el nombre del diagnóstico o ya se sabe la clave de
-     * memoria. Se usa desde todos los módulos que capturan diagnóstico,
-     * ya que comparten este mismo endpoint.
-     */
+
     static async diagnosticos_nombre(nombre)
     {
         const comodin = `%${nombre}%`;
@@ -89,11 +83,7 @@ class Catalogos
         return rows;
 
     }
-    /**
-     * Autocompletado de medicamentos para la Nota Médica: coincidencia
-     * parcial por nombre genérico o por clave, solo catálogo activo.
-     * Se limita a 20 resultados porque alimenta un buscador en vivo.
-     */
+
     static async medicamentos(texto)
     {
         const comodin = `%${texto}%`;

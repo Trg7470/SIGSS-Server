@@ -1,11 +1,6 @@
 const { mysqlPool } = require('../config/mysql');
 
 class DeteccionesRevaloraciones {
-    /**
-     * Bloque "Detecciones y revaloraciones 60+" (geriatría/gerontología).
-     * Es opcional: si no se capturó nada para este bloque, Consulta_Detecciones
-     * se registra con Detecciones_Revaloraciones_Id_Detecciones_Revaloraciones = NULL.
-     */
     static async registrar(data, connection = mysqlPool) {
         const [result] = await connection.query(
             `INSERT INTO Detecciones_Revaloraciones

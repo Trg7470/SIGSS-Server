@@ -1,22 +1,5 @@
 'use strict';
 
-/**
- * Generador del XLSX del Informe Mensual (una hoja por módulo, igual que
- * se decidió con Ileana: se genera un archivo por módulo+mes+año, no las
- * 4 hojas juntas).
- *
- * Mismo mecanismo que generar_xls_bitacora.service.js: no hay una
- * plantilla oficial que abrir (como sí la hay para consulta_externa,
- * salud_bucal, planificacion_familiar y detecciones), así que el XLSX se
- * arma desde cero con XML crudo + JSZip, reutilizando los mismos logos
- * (LOGO_IZQUIERDO / LOGO_DERECHO) ya usados en bitácora.
- *
- * Las filas (secciones/subsecciones/variables) vienen de
- * informe_mensual.filas.js. Los TOTALES (un número por `clave`) deben
- * venir ya calculados desde el modelo/servicio de SQL correspondiente —
- * este archivo solo dibuja la hoja, no calcula nada.
- */
-
 const fs = require('fs/promises');
 const path = require('path');
 const { randomUUID } = require('crypto');
@@ -28,7 +11,6 @@ const { MODULOS } = require('./informe_mensual.filas');
 const LOGO_IZQUIERDO = 'Logo_SIGSS.jpeg';
 const LOGO_DERECHO = 'SSD_Servicios_Durango_Azul.jpeg';
 
-// Alto de fila 1 en puntos y tamaño de los logos (en EMU: 1 px = 9525 EMU).
 const ALTO_LOGO_PX = 42;
 const PX_A_EMU = 9525;
 
@@ -47,14 +29,6 @@ function celda_vacia(referencia, estilo) {
     return `<c r="${referencia}" s="${estilo}"/>`;
 }
 
-/**
- * Construye el XML de la hoja de un módulo.
- *
- * @param {Array} filas         Definición de informe_mensual.filas.js (una por módulo).
- * @param {Object} valores      Mapa { clave: número } con los totales ya calculados.
- * @param {Object} metadatos    { nombre_unidad, clues, servicio, responsable, mes, anio }
- * @param {string} titulo_modulo
- */
 const ANCHO_COL_A = 55;
 const ANCHO_COL_B = 45;
 
@@ -62,12 +36,6 @@ function construir_hoja(filas, valores, metadatos, titulo_modulo) {
     const filas_xml = [];
     const combinaciones = [];
 
-    // Solo 2 columnas reales (A = etiqueta/variable, B = valor/total), bien
-    // anchas. Los logos no viven en columnas aparte: flotan encima de los
-    // bordes izquierdo/derecho de la fila 1 (ver construir_drawing), como
-    // un membrete sobre el mismo recuadro del título.
-
-    // --- Fila 1: título (los logos van en el <drawing>, no aquí) ---
     filas_xml.push(
         `<row r="1" ht="32" customHeight="1">` +
         celda_texto('A1', 'INFORME MENSUAL DE ACTIVIDADES', 2) +
@@ -76,7 +44,6 @@ function construir_hoja(filas, valores, metadatos, titulo_modulo) {
     );
     combinaciones.push('A1:B1');
 
-    // --- Fila 2: módulo ---
     filas_xml.push(
         `<row r="2">` +
         celda_texto('A2', `Módulo: ${titulo_modulo}`, 4) +
@@ -85,7 +52,6 @@ function construir_hoja(filas, valores, metadatos, titulo_modulo) {
     );
     combinaciones.push('A2:B2');
 
-    // --- Filas 3+: datos de identificación (etiqueta en A, valor en B) ---
     const campos_identificacion = [
         ['Nombre de la unidad:', metadatos.nombre_unidad],
         ['CLUES:', metadatos.clues],
@@ -104,15 +70,12 @@ function construir_hoja(filas, valores, metadatos, titulo_modulo) {
         );
     });
 
-    // --- Fila siguiente: separador ---
     const fila_separador = PRIMERA_FILA_IDENTIFICACION + campos_identificacion.length;
     filas_xml.push(`<row r="${fila_separador}">${celda_vacia(`A${fila_separador}`, 0)}${celda_vacia(`B${fila_separador}`, 0)}</row>`);
 
-    // --- Fila siguiente: encabezado de tabla ---
     const fila_encabezado_tabla = fila_separador + 1;
     filas_xml.push(`<row r="${fila_encabezado_tabla}">${celda_texto(`A${fila_encabezado_tabla}`, 'Variable', 7)}${celda_texto(`B${fila_encabezado_tabla}`, 'Total', 7)}</row>`);
 
-    // --- Filas siguientes: secciones / subsecciones / variables ---
     let fila_actual = fila_encabezado_tabla + 1;
     const primera_fila_datos = fila_actual;
     for (const definicion of filas) {
@@ -203,8 +166,6 @@ const DRAWING_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image2.jpg"/>
 </Relationships>`;
 
-// Aproximación estándar de Excel para pasar un ancho de columna (en
-// "caracteres") a píxeles, con fuente por defecto Calibri 11.
 function ancho_columna_a_px(ancho_caracteres) {
     return Math.round(ancho_caracteres * 7 + 5);
 }
@@ -214,12 +175,9 @@ function construir_drawing(ancho_logo_izq_px, ancho_logo_der_px) {
     const cx_izq = Math.round(ancho_logo_izq_px * PX_A_EMU);
     const cx_der = Math.round(ancho_logo_der_px * PX_A_EMU);
 
-    // Margen interno (en px) para que el logo no quede pegado al borde.
     const MARGEN_PX = 4;
     const colOff_izq = MARGEN_PX * PX_A_EMU;
 
-    // El logo derecho se ancla dentro de la columna B, pegado a SU borde
-    // derecho (no a una columna aparte), para que solo se vean 2 columnas.
     const ancho_col_b_px = ancho_columna_a_px(ANCHO_COL_B);
     const colOff_der_px = Math.max(ancho_col_b_px - ancho_logo_der_px - MARGEN_PX, MARGEN_PX);
     const colOff_der = Math.round(colOff_der_px * PX_A_EMU);
@@ -291,11 +249,6 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </cellXfs>
 </styleSheet>`;
 
-/**
- * @param {string} modulo_id   Una de las llaves de MODULOS ('planificacion_familiar', 'detecciones', 'salud_bucal', 'consulta_externa').
- * @param {Object} valores     Mapa { clave: número } con los totales ya calculados para ese módulo+mes+año+unidad.
- * @param {Object} metadatos   { nombre_unidad, clues, servicio, responsable, mes, anio }
- */
 async function generar_xls_informe_mensual(modulo_id, valores, metadatos = {}) {
     const modulo = MODULOS[modulo_id];
     if (!modulo) {
@@ -309,8 +262,6 @@ async function generar_xls_informe_mensual(modulo_id, valores, metadatos = {}) {
         fs.readFile(ruta_logo_der),
     ]);
 
-    // Las dimensiones reales del logo ya están fijas en el proyecto
-    // (mismos archivos que usa Bitácora): SIGSS 80x106, SSD 95x125.
     const ancho_logo_izq_px = ALTO_LOGO_PX * (80 / 106);
     const ancho_logo_der_px = ALTO_LOGO_PX * (95 / 125);
 

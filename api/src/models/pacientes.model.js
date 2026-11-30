@@ -43,7 +43,7 @@ class Pacientes {
 
         return { filas, total: filas_total[0].total };
     }
-    // Trae todos los campos del paciente, para precargar el formulario de edición/consulta.
+
     static async consultar_por_id(Id_Paciente) {
         const [rows] = await mysqlPool.query(
             `SELECT Id_Paciente, Nombre, Apellido_Paterno, Apellido_Materno, Fecha_Nacimiento,
@@ -57,7 +57,6 @@ class Pacientes {
         return rows[0];
     }
 
-    // Alta de un paciente nuevo.
     static async insertar(data) {
         const [resultado] = await mysqlPool.query(
             `INSERT INTO Pacientes

@@ -1,30 +1,5 @@
 'use strict';
 
-/**
- * Configuración del formato SINBA-SIS-01-P 2026
- * "Hoja diaria de consulta externa".
- *
- * Cada hoja de Excel tiene 5 bloques de captura (uno por consulta). Cada
- * bloque ocupa 4 filas a partir de la fila 14. En la configuración de campos:
- *
- *   col    -> columna de la plantilla.
- *   fila   -> desplazamiento dentro del bloque (0 a 3). La celda real es
- *             fila_inicial + (consulta * altura_bloque) + fila.
- *   desborda -> true si el texto debe extenderse sobre celdas vecinas vacías
- *             (celdas no combinadas).
- *   titulo -> true si la celda ya trae una etiqueta impresa (Peso, Talla, a, b,
- *             25, 26...) que debe conservarse junto al valor.
- *   centrado -> true para centrar horizontalmente el valor (celdas sueltas
- *             debajo de su etiqueta: peso, talla, FC, FR...).
- *
- * IMPORTANTE: las llaves de "registros.campos" son el contrato con el
- * frontend (consulta_externa.js). Si cambias un nombre aquí, debes cambiarlo
- * también donde se arma el objeto "registro" antes de enviarlo.
- *
- * Para crear otro formato se copia este archivo y se ajustan estas tablas:
- * el generador no cambia..
- */
-
 const campo = (col, fila = 0, extra = {}) => ({ col, fila, ...extra });
 const con_titulo = { titulo: true };
 const centrado = { centrado: true };
@@ -34,7 +9,6 @@ module.exports = {
     plantilla: 'SINBA-SIS-01-P-2026.xlsx',
     hoja: 'SINBA-SIS-01-P 2026',
 
-    // Datos del encabezado: una celda (combinada) por dato, en la fila 6.
     encabezado: {
         clues: 'B6',
         nombre_unidad: 'F6',
@@ -44,7 +18,6 @@ module.exports = {
         cedula_profesional: 'BH6',
     },
 
-    // La fecha está dibujada como tres recuadros (día, mes, año) en la fila 3.
     fecha: {
         fila: 3,
         dia: { rango: ['BG', 'BI'] },
@@ -58,37 +31,33 @@ module.exports = {
         altura_bloque: 4,
         maximo_por_hoja: 5,
         campos: {
-            // Identificación
             servicio: campo('B'),
             derechohabiencia: campo('C'),
             folio_receta: campo('D'),
             expediente: campo('F'),
-            curp: campo('C', 2),                    // C16 (la etiqueta queda en C15)
-            nombre: campo('C', 3, con_titulo),      // C17:G17 (etiqueta + valor)
+            curp: campo('C', 2),
+            nombre: campo('C', 3, con_titulo),
 
-            // Datos del paciente
             edad: campo('H'),
             sexo: campo('I'),
             afromexicano: campo('J'),
             indigena: campo('K'),
             migrante: campo('L'),
 
-            // Mediciones
-            peso: campo('M', 1, centrado),          // M15
-            talla: campo('M', 3, centrado),         // M17
+            peso: campo('M', 1, centrado),
+            talla: campo('M', 3, centrado),
             cintura: campo('N'),
             presion_diastolica: campo('O', 0, con_titulo),
             presion_sistolica: campo('O', 2, con_titulo),
-            frecuencia_cardiaca: campo('P', 1, centrado),      // P15
-            frecuencia_respiratoria: campo('P', 3, centrado),  // P17
+            frecuencia_cardiaca: campo('P', 1, centrado),
+            frecuencia_respiratoria: campo('P', 3, centrado),
             temperatura: campo('Q'),
             saturacion_oxigeno: campo('R'),
             glucosa_ayuno: campo('S'),
-            glucosa_resultado: campo('T', 1, centrado),   // T15
-            glucosa_tiras: campo('T', 3, centrado),       // T17
+            glucosa_resultado: campo('T', 1, centrado),
+            glucosa_tiras: campo('T', 3, centrado),
             probable_tb: campo('U'),
 
-            // Contexto de la consulta
             primera_vez_uneme: campo('V'),
             primera_vez_anio: campo('W'),
             discapacidad_a: campo('X', 0, con_titulo),
@@ -96,18 +65,15 @@ module.exports = {
             discapacidad_c: campo('X', 3, con_titulo),
             relacion_temporal_motivo: campo('Y'),
 
-            // Diagnósticos CIE-10 (hasta tres por consulta)
             diagnostico1: campo('Z', 0),
             diagnostico2: campo('Z', 1),
             diagnostico3: campo('Z', 3),
             confirmacion_diagnostica: campo('AC'),
-            diagnostico2_primera_vez: campo('AB', 2, centrado),   // AB16 (debajo de "1ª vez")
-            diagnostico3_primera_vez: campo('AB', 3, con_titulo), // AB17 (conserva "1ª vez")
+            diagnostico2_primera_vez: campo('AB', 2, centrado),
+            diagnostico3_primera_vez: campo('AB', 3, con_titulo),
 
-            // Salud mental y adicciones
             salud_mental_adicciones: campo('AD'),
 
-            // Salud reproductiva
             pregestacional_relacion_temporal: campo('AE'),
             pregestacional_riesgos: campo('AF'),
             embarazo_relacion_temporal: campo('AG'),
@@ -120,11 +86,9 @@ module.exports = {
             puerperio_infeccion: campo('AN'),
             terapia_hormonal: campo('AO'),
 
-            // Otros eventos
             otros_eventos_primera_vez: campo('AP'),
             otros_eventos_subsecuente: campo('AQ'),
 
-            // Salud del niño y del adolescente
             nino_sano: campo('AR'),
             edi_tipo: campo('AS'),
             edi_resultado: campo('AT'),
@@ -139,7 +103,6 @@ module.exports = {
             cedula_cancer: campo('BC'),
             madre_prevencion_accidentes: campo('BD'),
 
-            // Intervenciones gerontológicas y promoción de la salud
             intervenciones_gerontologicas: campo('BE'),
             consulta_integrada_linea_vida: campo('BF'),
             presenta_cartilla: campo('BG'),
@@ -147,14 +110,13 @@ module.exports = {
             albendazol_promocion: campo('BI'),
             sobres_vso_promocion: campo('BJ'),
 
-            // Referencia, contrarreferencia y teleconsulta
             referido_por: campo('BK'),
-            referido_nivel: campo('BL', 1, centrado),           // BL15
-            referido_especialidad: campo('BL', 3, centrado),    // BL17
+            referido_nivel: campo('BL', 1, centrado),
+            referido_especialidad: campo('BL', 3, centrado),
             contrarreferido: campo('BM'),
             teleconsulta_unidad: campo('BN'),
-            teleconsulta_interpretacion_a: campo('BO', 1, centrado),  // BO15
-            teleconsulta_interpretacion_b: campo('BO', 3, centrado),  // BO17
+            teleconsulta_interpretacion_a: campo('BO', 1, centrado),
+            teleconsulta_interpretacion_b: campo('BO', 3, centrado),
             teleconsulta_modalidad: campo('BP'),
             fecha_proxima_cita: campo('BQ'),
         },

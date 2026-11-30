@@ -51,9 +51,6 @@ class UsuariosController {
                 !datos.nombre_usuario || !datos.contrasena || !datos.roles_id_rol) {
                 return res.status(400).json({ success: false, error: 'Faltan datos requeridos' });
             }
-
-            // Médico (Id_Rol = 1) también da de alta su Prestador: estos datos
-            // son obligatorios solo para ese rol (ver usuarios.service.js).
             if (Number(datos.roles_id_rol) === 1 &&
                 (!datos.curp || !datos.cedula_profesional || !datos.cat_tipo_personal_id_tipo_personal)) {
                 return res.status(400).json({

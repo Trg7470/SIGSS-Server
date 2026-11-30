@@ -1,7 +1,6 @@
 const { mysqlPool } = require('../config/mysql');
 
 class ConsumoSustanciasPsicoactivas {
-    /** Bloque "Consumo de sustancias psicoactivas". Opcional, igual que las demás. */
     static async registrar(data, connection = mysqlPool) {
         const [result] = await connection.query(
             `INSERT INTO Consumo_Sustancias_Psicoactivas

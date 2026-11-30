@@ -1,4 +1,3 @@
-
 'use strict';
 
 const { mysqlPool } = require('../../config/mysql');
@@ -63,7 +62,6 @@ async function consultar_formato(id_formato, parametros) {
     const condiciones = [];
     const valores = [];
 
-    // Consulta individual o por fecha.
     if (parametros && parametros.id_consulta) {
         condiciones.push('id_consulta = ?');
         valores.push(parametros.id_consulta);
@@ -101,7 +99,6 @@ async function consultar_formato(id_formato, parametros) {
 
     let registros = filas.map((fila) => mapear_fila(mapeo, fila));
 
-    // Duplicar cada nota médica para generar ORIGINAL y COPIA.
     if (id_formato === 'nota-medica') {
         registros = registros.flatMap((registro) => [
             registro,

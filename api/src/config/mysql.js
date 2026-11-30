@@ -14,26 +14,12 @@ function construirPool(password) {
     });
 }
 
-// Contraseñas candidatas: la tuya y la de tu compañero.
-// Así cada quien corre el proyecto con su propio MySQL local,
-// sin tener que editar el .env cada vez que cambian de persona.
-// Ojo: se descarta la variable solo si NO está definida en el .env;
-// si alguien no tiene contraseña en su MySQL local, deja esa
-// variable como "" (vacía) en el .env y aquí sí se intenta como
-// "sin contraseña" en vez de ignorarse.
 const contrasenasCandidatas = [
     process.env.MYSQL_PASSWORD,
     process.env.MYSQL_PASSWORD_ALT
 ].filter(password => password !== undefined);
 
-// Pool por default (la primera contraseña); connectMySQL() decide
-// más abajo cuál de las dos es la que realmente funciona.
 let poolActivo = construirPool(contrasenasCandidatas[0]);
-
-// El resto del proyecto sigue usando "mysqlPool.query(...)" o
-// "mysqlPool.getConnection()" exactamente igual que antes: este
-// Proxy solo reenvía esas llamadas al pool que haya quedado activo,
-// sin que ningún otro archivo se tenga que enterar ni cambiar.
 const mysqlPool = new Proxy({}, {
     get(_objetivo, propiedad) {
         const valor = poolActivo[propiedad];
@@ -59,9 +45,6 @@ async function connectMySQL() {
 
         } catch (error) {
             ultimoError = error;
-
-            // Si el error no es de usuario/contraseña, no tiene caso
-            // seguir probando con la siguiente contraseña.
             if (error.code !== 'ER_ACCESS_DENIED_ERROR') {
                 break;
             }

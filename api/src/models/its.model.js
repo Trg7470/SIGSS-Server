@@ -1,12 +1,6 @@
 const { mysqlPool } = require('../config/mysql');
 
 class Its {
-    /**
-     * Bloque ITS. A diferencia de los otros 3 sub-bloques de Detecciones,
-     * en la tabla ITS los 6 resultados y el grupo poblacional son NOT NULL
-     * -- si se va a registrar este bloque, el formulario debe exigir los 6
-     * resultados y el grupo poblacional (Tipo_Prueba sí es opcional).
-     */
     static async registrar(data, connection = mysqlPool) {
         const [result] = await connection.query(
             `INSERT INTO ITS

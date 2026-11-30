@@ -5,8 +5,8 @@ class EnfermedadesCardiometabolicas {
         const [result] = await connection.query(
             `INSERT INTO Enfermedades_Cardiometabolicas
                 (Diabetes_Mellitus, Hipertension_Arterial_Sistemica, Obesidad,
-                 Dislipidemias, Enfermedad_Renal_Cronica)
-             VALUES (?, ?, ?, ?, ?)`,
+                Dislipidemias, Enfermedad_Renal_Cronica)
+            VALUES (?, ?, ?, ?, ?)`,
             [
                 data.Diabetes_Mellitus,
                 data.Hipertension_Arterial_Sistemica,

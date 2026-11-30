@@ -5,8 +5,8 @@ class ConsumoSustanciasPsicoactivas {
         const [result] = await connection.query(
             `INSERT INTO Consumo_Sustancias_Psicoactivas
                 (Alcohol, Tabaco, Cannabis, Cocaina, Metanfetaminas,
-                 Inhalables, Opiaceos, Alucinogenos, Tranquilizantes, Otras_Sustancias)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                Inhalables, Opiaceos, Alucinogenos, Tranquilizantes, Otras_Sustancias)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 data.Alcohol,
                 data.Tabaco,

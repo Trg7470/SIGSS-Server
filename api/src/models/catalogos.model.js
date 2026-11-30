@@ -94,10 +94,10 @@ class Catalogos
                 Nombre_Generico     AS nombre_generico,
                 Forma_Farmaceutica  AS forma_farmaceutica,
                 Presentacion_Envase AS presentacion_envase
-             FROM Cat_Medicamentos
-             WHERE Activo = 1 AND (Nombre_Generico LIKE ? OR Clave LIKE ?)
-             ORDER BY Nombre_Generico
-             LIMIT 20`,
+            FROM Cat_Medicamentos
+            WHERE Activo = 1 AND (Nombre_Generico LIKE ? OR Clave LIKE ?)
+            ORDER BY Nombre_Generico
+            LIMIT 20`,
             [comodin, comodin]
         );
         return rows;

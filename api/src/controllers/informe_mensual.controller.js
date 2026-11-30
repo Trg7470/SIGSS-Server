@@ -57,7 +57,7 @@ class InformeMensualController {
                 if (error) {
                     console.error('Error al enviar el informe mensual:', error);
                 }
-                // Limpieza del archivo temporal, igual que en bitácora.
+                
                 fs.unlink(ruta_archivo, () => {});
             });
         } catch (error) {

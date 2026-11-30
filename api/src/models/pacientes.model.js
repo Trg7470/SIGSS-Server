@@ -18,13 +18,11 @@ class Pacientes {
         return rows[0];
     }
 
-    // Búsqueda por coincidencia parcial para la tabla del módulo de gestión de pacientes.
-    // Búsqueda por coincidencia parcial, paginada igual que el historial de consultas.
     static async listar(filtro = '', limite = 10, offset = 0) {
         const termino = `%${filtro}%`;
         const condicion =
             `Nombre LIKE ? OR Apellido_Paterno LIKE ? OR Apellido_Materno LIKE ?
-             OR Curp LIKE ? OR Expediente LIKE ?`;
+            OR Curp LIKE ? OR Expediente LIKE ?`;
         const parametros = [termino, termino, termino, termino, termino];
 
         const [filas_total] = await mysqlPool.query(
@@ -61,7 +59,7 @@ class Pacientes {
         const [resultado] = await mysqlPool.query(
             `INSERT INTO Pacientes
                 (Nombre, Apellido_Paterno, Apellido_Materno, Fecha_Nacimiento, Entidad_Nacimiento,
-                 Pais_Nacimiento, Curp, Sexo, Es_Afromexicano, Es_Indigena, Es_Migrante, Expediente)
+                Pais_Nacimiento, Curp, Sexo, Es_Afromexicano, Es_Indigena, Es_Migrante, Expediente)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 data.Nombre,

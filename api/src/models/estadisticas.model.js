@@ -235,7 +235,7 @@ class Estadisticas {
                 SUM(CASE WHEN d.Hiperplasia_Prostatica = 1 THEN 1 ELSE 0 END) AS hiperplasia_prostatica,
                 SUM(CASE WHEN d.Cancer_Cervicouterino_Realizado = 1 THEN 1 ELSE 0 END) AS cacu_realizadas,
                 SUM(CASE WHEN d.Cancer_Cervicouterino_Realizado = 1
-                          AND d.Cancer_Cervicouterino_Resultado = 1 THEN 1 ELSE 0 END) AS cacu_positivas,
+                        AND d.Cancer_Cervicouterino_Resultado = 1 THEN 1 ELSE 0 END) AS cacu_positivas,
                 SUM(CASE WHEN d.Probable_TB_Estudio = 1 THEN 1 ELSE 0 END) AS probable_tb,
                 SUM(CASE WHEN d.Riesgo_Fracturas_Osteoporosis IS NOT NULL THEN 1 ELSE 0 END) AS riesgo_osteoporosis
             FROM Consulta_Detecciones d

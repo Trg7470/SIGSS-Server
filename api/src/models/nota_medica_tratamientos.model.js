@@ -5,8 +5,8 @@ class NotaMedicaTratamientos {
         const [result] = await connection.query(
             `INSERT INTO Nota_Medica_Tratamientos
                 (Notas_Medicas_Id_Nota_Medica, Cat_Medicamentos_Id_Cat_Medicamento,
-                 Dosis, Via_Administracion, Frecuencia, Duracion, Instrucciones_Especificas)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                Dosis, Via_Administracion, Frecuencia, Duracion, Instrucciones_Especificas)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
             [
                 Id_Nota_Medica,
                 data.Cat_Medicamentos_Id_Cat_Medicamento,
@@ -36,10 +36,10 @@ class NotaMedicaTratamientos {
                 nmt.Frecuencia                           AS frecuencia,
                 nmt.Duracion                             AS duracion,
                 nmt.Instrucciones_Especificas             AS instrucciones_especificas
-             FROM Nota_Medica_Tratamientos nmt
-             JOIN Cat_Medicamentos med ON med.Id_Cat_Medicamento = nmt.Cat_Medicamentos_Id_Cat_Medicamento
-             WHERE nmt.Notas_Medicas_Id_Nota_Medica = ?
-             ORDER BY med.Nombre_Generico`,
+            FROM Nota_Medica_Tratamientos nmt
+            JOIN Cat_Medicamentos med ON med.Id_Cat_Medicamento = nmt.Cat_Medicamentos_Id_Cat_Medicamento
+            WHERE nmt.Notas_Medicas_Id_Nota_Medica = ?
+            ORDER BY med.Nombre_Generico`,
             [Id_Nota_Medica]
         );
         return filas;

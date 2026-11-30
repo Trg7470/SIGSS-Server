@@ -84,10 +84,6 @@ class PlanificacionFamiliarService {
                 await Teleconsulta.registrar({ ...data.teleconsulta, Id_Consulta }, connection);
             }
 
-            // Implante subdérmico: inciso a) una varilla, inciso b) doble
-            // varilla. Se separan de las columnas propias de
-            // Consulta_Planificacion_Familiar porque van en la tabla puente
-            // Consulta_Planificacion_Implante, no en esa fila.
             const {
                 Cat_Implante_Subdermico_Id_Cat_Implante_Subdermico_A,
                 Cat_Implante_Subdermico_Id_Cat_Implante_Subdermico_B,
@@ -132,20 +128,12 @@ class PlanificacionFamiliarService {
 
 
     /**
-     * Historial de consultas de planificación familiar: reutiliza
-     * vista_planificacion_familiar (la misma que alimenta la exportación a
-     * Excel/PDF) en vez de mantener una vista aparte solo para este listado.
-     * Pide nada más las columnas que pinta la tabla; obtener_detalle() trae
-     * la fila completa para el modal.
-     *
-     * Un día específico es un rango donde fecha_inicial === fecha_final; no
-     * se trata como caso especial aquí.
      *
      * @param {object} filtros
-     * @param {string} filtros.fecha_inicial - 'YYYY-MM-DD'.
-     * @param {string} filtros.fecha_final   - 'YYYY-MM-DD'.
-     * @param {string} [filtros.busqueda]    - Texto libre (nombre, CURP o folio).
-     * @param {string} [filtros.prestador]   - CURP del médico que registró la consulta.
+     * @param {string} filtros.fecha_inicial 
+     * @param {string} filtros.fecha_final   
+     * @param {string} [filtros.busqueda]    
+     * @param {string} [filtros.prestador]   
      * @param {number} [filtros.pagina=1]
      * @param {number} [filtros.limite=10]
      * @returns {Promise<{registros: object[], total: number, pagina: number, limite: number}>}
@@ -183,22 +171,16 @@ class PlanificacionFamiliarService {
         const limite_seguro = Math.max(1, Number(limite) || 10);
         const offset = (pagina_segura - 1) * limite_seguro;
 
-        // Total de registros que cumplen el filtro, para la paginación.
         const [filas_total] = await mysqlPool.query(
             `SELECT COUNT(*) AS total
-             FROM vista_planificacion_familiar
-             WHERE fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql}
-             ${filtro_prestador_sql}`,
+            FROM vista_planificacion_familiar
+            WHERE fecha BETWEEN ? AND ?
+            ${filtro_busqueda_sql}
+            ${filtro_prestador_sql}`,
             [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador]
         );
         const total = filas_total[0].total;
 
-        // Página de resultados, solo con las columnas que pinta la tabla.
-        // id_nota_medica viene de un LEFT JOIN aparte (no de
-        // vista_planificacion_familiar, que no sabe nada de Notas_Medicas):
-        // NULL si esta consulta todavía no tiene una, para que el frontend
-        // sepa si mostrar el botón o no.
         const filtro_busqueda_sql_vpf = hay_busqueda
             ? 'AND (vpf.nombre_paciente LIKE ? OR vpf.curp LIKE ? OR vpf.folio_receta LIKE ?)'
             : '';
@@ -216,13 +198,13 @@ class PlanificacionFamiliarService {
                 vpf.apellido_materno,
                 vpf.curp,
                 nm.Id_Nota_Medica AS id_nota_medica
-             FROM vista_planificacion_familiar vpf
-             LEFT JOIN Notas_Medicas nm ON nm.Consultas_Id_Consulta = vpf.id_consulta
-             WHERE vpf.fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql_vpf}
-             ${filtro_prestador_sql_vpf}
-             ORDER BY vpf.fecha DESC, vpf.id_consulta DESC
-             LIMIT ? OFFSET ?`,
+            FROM vista_planificacion_familiar vpf
+            LEFT JOIN Notas_Medicas nm ON nm.Consultas_Id_Consulta = vpf.id_consulta
+            WHERE vpf.fecha BETWEEN ? AND ?
+            ${filtro_busqueda_sql_vpf}
+            ${filtro_prestador_sql_vpf}
+            ORDER BY vpf.fecha DESC, vpf.id_consulta DESC
+            LIMIT ? OFFSET ?`,
             [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador, limite_seguro, offset]
         );
 
@@ -235,17 +217,14 @@ class PlanificacionFamiliarService {
     }
 
     /**
-     * Fila completa de vista_planificacion_familiar para una sola consulta, para
-     * llenar el modal "Ver detalles" del historial.
-     *
      * @param {number|string} id_consulta
-     * @returns {Promise<object|null>} La fila completa, o null si no existe.
+     * @returns {Promise<object|null>}
      */
     static async obtener_detalle(id_consulta) {
         const [filas] = await mysqlPool.query(
             `SELECT *
-             FROM vista_planificacion_familiar
-             WHERE id_consulta = ? LIMIT 1`,
+            FROM vista_planificacion_familiar
+            WHERE id_consulta = ? LIMIT 1`,
             [id_consulta]
         );
         return filas[0] || null;

@@ -5,11 +5,11 @@ class DeteccionesRevaloraciones {
         const [result] = await connection.query(
             `INSERT INTO Detecciones_Revaloraciones
                 (Ha_Olvidado, Alteracion_Memoria, Demencia, Fuga_Orina,
-                 Incontinencia_Urinaria, Tiene_Caidas, Sindrome_Caidas,
-                 Estabilidad_Marcha, Estado_Nutricion, Actividades_Basicas,
-                 Evaluacion_ABVD, Actividades_Instrumentales, Evaluacion_AIVD,
-                 Grupo_Edad, Sexo, Resultado)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                Incontinencia_Urinaria, Tiene_Caidas, Sindrome_Caidas,
+                Estabilidad_Marcha, Estado_Nutricion, Actividades_Basicas,
+                Evaluacion_ABVD, Actividades_Instrumentales, Evaluacion_AIVD,
+                Grupo_Edad, Sexo, Resultado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 data.Ha_Olvidado,
                 data.Alteracion_Memoria,

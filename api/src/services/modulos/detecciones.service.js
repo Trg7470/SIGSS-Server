@@ -59,12 +59,6 @@ class DeteccionesService {
                 }
             }
 
-            // Los 4 sub-bloques (ITS, consumo de sustancias, enfermedades
-            // cardiometabólicas, detecciones y revaloraciones 60+) son
-            // opcionales: solo se insertan si el formulario trajo algo
-            // capturado en ese bloque. En ITS, el formulario debe exigir los
-            // 6 resultados y el grupo poblacional si se va a registrar el
-            // bloque (son NOT NULL en la tabla).
             if (Utils.tiene_datos(data.its)) {
                 const result_its = await Its.registrar(data.its, connection);
                 Id_ITS = result_its.Id_ITS;
@@ -125,15 +119,12 @@ class DeteccionesService {
     }
 
     /**
-     * Historial de Detecciones: misma lógica que buscar_historial de los
-     * otros módulos, reutilizando vista_detecciones (la misma que alimenta
-     * la exportación a Excel/PDF).
      *
      * @param {object} filtros
-     * @param {string} filtros.fecha_inicial - 'YYYY-MM-DD'.
-     * @param {string} filtros.fecha_final   - 'YYYY-MM-DD'.
-     * @param {string} [filtros.busqueda]    - Texto libre (nombre, CURP o folio).
-     * @param {string} [filtros.prestador]   - CURP del médico que registró la consulta.
+     * @param {string} filtros.fecha_inicial 
+     * @param {string} filtros.fecha_final   
+     * @param {string} [filtros.busqueda]    
+     * @param {string} [filtros.prestador]   
      * @param {number} [filtros.pagina=1]
      * @param {number} [filtros.limite=10]
      */
@@ -172,10 +163,10 @@ class DeteccionesService {
 
         const [filas_total] = await mysqlPool.query(
             `SELECT COUNT(*) AS total
-             FROM vista_detecciones
-             WHERE fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql}
-             ${filtro_prestador_sql}`,
+            FROM vista_detecciones
+            WHERE fecha BETWEEN ? AND ?
+            ${filtro_busqueda_sql}
+            ${filtro_prestador_sql}`,
             [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador]
         );
         const total = filas_total[0].total;
@@ -196,12 +187,12 @@ class DeteccionesService {
                 vd.apellido_paterno,
                 vd.apellido_materno,
                 vd.curp
-             FROM vista_detecciones vd
-             WHERE vd.fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql_vd}
-             ${filtro_prestador_sql_vd}
-             ORDER BY vd.fecha DESC, vd.id_consulta DESC
-             LIMIT ? OFFSET ?`,
+            FROM vista_detecciones vd
+            WHERE vd.fecha BETWEEN ? AND ?
+            ${filtro_busqueda_sql_vd}
+            ${filtro_prestador_sql_vd}
+            ORDER BY vd.fecha DESC, vd.id_consulta DESC
+            LIMIT ? OFFSET ?`,
             [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador, limite_seguro, offset]
         );
 
@@ -214,18 +205,15 @@ class DeteccionesService {
     }
 
     /**
-     * Fila completa de vista_detecciones para una sola consulta, para
-     * llenar el modal "Ver detalles" del historial.
-     *
      * @param {number|string} id_consulta
      * @returns {Promise<object|null>}
      */
     static async obtener_detalle(id_consulta) {
         const [filas] = await mysqlPool.query(
             `SELECT *
-             FROM vista_detecciones
-             WHERE id_consulta = ?
-             LIMIT 1`,
+            FROM vista_detecciones
+            WHERE id_consulta = ?
+            LIMIT 1`,
             [id_consulta]
         );
         return filas[0] || null;

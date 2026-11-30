@@ -150,10 +150,10 @@ class ConsultaExternaService {
 
         const [filas_total] = await mysqlPool.query(
             `SELECT COUNT(*) AS total
-             FROM vista_consulta_externa
-             WHERE fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql}
-             ${filtro_prestador_sql}`,
+            FROM vista_consulta_externa
+            WHERE fecha BETWEEN ? AND ?
+            ${filtro_busqueda_sql}
+            ${filtro_prestador_sql}`,
             [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador]
         );
         const total = filas_total[0].total;
@@ -175,13 +175,13 @@ class ConsultaExternaService {
                 vce.apellido_materno,
                 vce.curp,
                 nm.Id_Nota_Medica AS id_nota_medica
-             FROM vista_consulta_externa vce
-             LEFT JOIN Notas_Medicas nm ON nm.Consultas_Id_Consulta = vce.id_consulta
-             WHERE vce.fecha BETWEEN ? AND ?
-             ${filtro_busqueda_sql_vce}
-             ${filtro_prestador_sql_vce}
-             ORDER BY vce.fecha DESC, vce.id_consulta DESC
-             LIMIT ? OFFSET ?`,
+            FROM vista_consulta_externa vce
+            LEFT JOIN Notas_Medicas nm ON nm.Consultas_Id_Consulta = vce.id_consulta
+            WHERE vce.fecha BETWEEN ? AND ?
+            ${filtro_busqueda_sql_vce}
+            ${filtro_prestador_sql_vce}
+            ORDER BY vce.fecha DESC, vce.id_consulta DESC
+            LIMIT ? OFFSET ?`,
             [fecha_inicial, fecha_final, ...parametros_busqueda, ...parametros_prestador, limite_seguro, offset]
         );
 
@@ -196,9 +196,9 @@ class ConsultaExternaService {
     static async obtener_detalle(id_consulta) {
         const [filas] = await mysqlPool.query(
             `SELECT *
-             FROM vista_consulta_externa
-             WHERE id_consulta = ?
-             LIMIT 1`,
+            FROM vista_consulta_externa
+            WHERE id_consulta = ?
+            LIMIT 1`,
             [id_consulta]
         );
         return filas[0] || null;

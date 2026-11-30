@@ -29,7 +29,7 @@ class Prestadores {
         const [resultado] = await connection.query(
             `INSERT INTO Prestadores
                 (Cat_Tipo_Personal_Id_Tipo_Personal, Unidades_Id_Unidad, Curp, Nombre, Apellido_Paterno, Apellido_Materno, Cedula_Profesional, Usuarios_Id_Usuario)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 cat_tipo_personal_id_tipo_personal || null,
                 unidades_id_unidad,

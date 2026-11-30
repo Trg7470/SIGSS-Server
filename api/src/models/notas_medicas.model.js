@@ -13,9 +13,9 @@ class NotasMedicas {
         const [result] = await connection.query(
             `INSERT INTO Notas_Medicas
                 (Consultas_Id_Consulta, Hora_Consulta, Motivo_Consulta,
-                 Padecimiento_Actual, Exploracion_Fisica, Resultado_Estudios,
-                 Pronostico, Indicaciones_Generales)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                Padecimiento_Actual, Exploracion_Fisica, Resultado_Estudios,
+                Pronostico, Indicaciones_Generales)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 Id_Consulta,
                 data.Hora_Consulta, data.Motivo_Consulta, data.Padecimiento_Actual,
@@ -36,7 +36,7 @@ class NotasMedicas {
                 Resultado_Estudios = ?,
                 Pronostico = ?,
                 Indicaciones_Generales = ?
-             WHERE Id_Nota_Medica = ?`,
+            WHERE Id_Nota_Medica = ?`,
             [
                 data.Hora_Consulta, data.Motivo_Consulta, data.Padecimiento_Actual,
                 data.Exploracion_Fisica, data.Resultado_Estudios,

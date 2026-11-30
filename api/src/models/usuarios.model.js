@@ -26,7 +26,7 @@ class Usuarios {
         if (busqueda) {
             condiciones.push(
                 `(CONCAT(Nombre, ' ', Apellido_Paterno, ' ', Apellido_Materno) LIKE ?
-                  OR Nombre_Usuario LIKE ?)`
+                OR Nombre_Usuario LIKE ?)`
             );
             valores.push(`%${busqueda}%`, `%${busqueda}%`);
         }
@@ -45,10 +45,10 @@ class Usuarios {
         const [rows] = await mysqlPool.query(
             `SELECT Id_Usuario, Unidades_Id_Unidad, Roles_Id_Rol, Nombre, Apellido_Paterno,
                     Apellido_Materno, Nombre_Usuario, Activo, Ultimo_Acceso
-             FROM Usuarios
-             ${where}
-             ORDER BY Id_Usuario ASC
-             LIMIT ? OFFSET ?`,
+            FROM Usuarios
+            ${where}
+            ORDER BY Id_Usuario ASC
+            LIMIT ? OFFSET ?`,
             [...valores, limite, desplazamiento]
         );
 
@@ -59,8 +59,8 @@ class Usuarios {
         const [rows] = await connection.query(
             `SELECT Id_Usuario, Unidades_Id_Unidad, Roles_Id_Rol, Nombre, Apellido_Paterno,
                     Apellido_Materno, Nombre_Usuario, Activo, Ultimo_Acceso
-             FROM Usuarios
-             WHERE Id_Usuario = ?`,
+            FROM Usuarios
+            WHERE Id_Usuario = ?`,
             [id_usuario]
         );
         return rows[0] || null;
@@ -83,7 +83,7 @@ class Usuarios {
         const [resultado] = await connection.query(
             `INSERT INTO Usuarios
                 (Unidades_Id_Unidad, Roles_Id_Rol, Nombre, Apellido_Paterno, Apellido_Materno, Nombre_Usuario, Contrasena, Activo)
-             VALUES (?, ?, ?, ?, ?, ?, ?, TRUE)`,
+            VALUES (?, ?, ?, ?, ?, ?, ?, TRUE)`,
             [unidades_id_unidad, roles_id_rol, nombre, apellido_paterno, apellido_materno, nombre_usuario, contrasena]
         );
 
@@ -100,7 +100,7 @@ class Usuarios {
             `UPDATE Usuarios SET
                 Unidades_Id_Unidad = ?, Roles_Id_Rol = ?, Nombre = ?,
                 Apellido_Paterno = ?, Apellido_Materno = ?, Nombre_Usuario = ?
-             WHERE Id_Usuario = ?`,
+            WHERE Id_Usuario = ?`,
             [unidades_id_unidad, roles_id_rol, nombre, apellido_paterno, apellido_materno, nombre_usuario, id_usuario]
         );
 

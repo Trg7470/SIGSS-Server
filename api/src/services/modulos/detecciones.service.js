@@ -111,7 +111,7 @@ class DeteccionesService {
                 connection
             );
 
-            await Bitacora.registrar(data.usuario.Id_Usuario, 'Registro de detecciones', 'Detecciones', 'Consulta_Detecciones', connection);
+            await Bitacora.registrar(data.usuario.Id_Usuario, 'Registro de detecciones', 'Detecciones', 'Consulta_Detecciones', connection, Id_Consulta);
 
             await connection.commit();
 

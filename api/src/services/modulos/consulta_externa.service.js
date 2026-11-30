@@ -36,7 +36,7 @@ class ConsultaExternaService {
                     connection
                 );
             }
-            const result_c = await Consultas.registrar({ ...data.consultas}, connection);
+            const result_c = await Consultas.registrar({ ...data.consultas }, connection);
             const Id_Consulta = result_c.Id_Consulta;
 
             await Mediciones.registrar({ ...data.mediciones, Id_Consulta }, connection);
@@ -59,11 +59,15 @@ class ConsultaExternaService {
             if (data.diagnosticos && data.diagnosticos.length > 0) {
                 const diagnosticos_validos = data.diagnosticos.filter(
                     d => d.Cat_Diagnosticos_Id_Cat_Diagnosticos
+                        || d.Cat_Medicina_Tradicional_Id_Cat_Medicina_Tradicional
                 );
-
                 const diagnosticos_unicos = [
                     ...new Map(
-                        diagnosticos_validos.map(d => [d.Cat_Diagnosticos_Id_Cat_Diagnosticos, d])
+                        diagnosticos_validos.map(d => [
+                            d.Cat_Diagnosticos_Id_Cat_Diagnosticos
+                            ?? `mt_${d.Cat_Medicina_Tradicional_Id_Cat_Medicina_Tradicional}`,
+                            d
+                        ])
                     ).values()
                 ];
 
@@ -98,7 +102,7 @@ class ConsultaExternaService {
                 connection
             );
 
-            await Bitacora.registrar(data.usuario.Id_Usuario, 'Registro de consulta externa', 'Consulta Externa', 'Consulta_Externa', connection);
+            await Bitacora.registrar(data.usuario.Id_Usuario, 'Registro de consulta externa', 'Consulta Externa', 'Consulta_Externa', connection, Id_Consulta);
 
             await connection.commit();
 
@@ -111,24 +115,6 @@ class ConsultaExternaService {
         }
     }
 
-    /**
-     * Historial de consultas externas: reutiliza vista_consulta_externa (la
-     * misma que alimenta la exportación a Excel/PDF) en vez de mantener una
-     * vista aparte solo para este listado. Pide nada más las columnas que
-     * pinta la tabla; obtener_detalle() trae la fila completa para el modal.
-     *
-     * Un día específico es un rango donde fecha_inicial === fecha_final; no
-     * se trata como caso especial aquí.
-     *
-     * @param {object} filtros
-     * @param {string} filtros.fecha_inicial - 'YYYY-MM-DD'.
-     * @param {string} filtros.fecha_final   - 'YYYY-MM-DD'.
-     * @param {string} [filtros.busqueda]    - Texto libre (nombre, CURP o folio).
-     * @param {string} [filtros.prestador]   - CURP del médico que registró la consulta.
-     * @param {number} [filtros.pagina=1]
-     * @param {number} [filtros.limite=10]
-     * @returns {Promise<{registros: object[], total: number, pagina: number, limite: number}>}
-     */
     static async buscar_historial(filtros) {
         const {
             fecha_inicial,
@@ -162,7 +148,6 @@ class ConsultaExternaService {
         const limite_seguro = Math.max(1, Number(limite) || 10);
         const offset = (pagina_segura - 1) * limite_seguro;
 
-        // Total de registros que cumplen el filtro, para la paginación.
         const [filas_total] = await mysqlPool.query(
             `SELECT COUNT(*) AS total
              FROM vista_consulta_externa
@@ -173,10 +158,6 @@ class ConsultaExternaService {
         );
         const total = filas_total[0].total;
 
-        // Página de resultados, solo con las columnas que pinta la tabla.
-        // id_nota_medica viene de un LEFT JOIN aparte (no de vista_consulta_externa,
-        // que no sabe nada de Notas_Medicas): NULL si esta consulta todavía no
-        // tiene una, para que el frontend sepa si mostrar el botón o no.
         const filtro_busqueda_sql_vce = hay_busqueda
             ? 'AND (vce.nombre_paciente LIKE ? OR vce.curp LIKE ? OR vce.folio_receta LIKE ?)'
             : '';
@@ -212,13 +193,6 @@ class ConsultaExternaService {
         };
     }
 
-    /**
-     * Fila completa de vista_consulta_externa para una sola consulta, para
-     * llenar el modal "Ver detalles" del historial.
-     *
-     * @param {number|string} id_consulta
-     * @returns {Promise<object|null>} La fila completa, o null si no existe.
-     */
     static async obtener_detalle(id_consulta) {
         const [filas] = await mysqlPool.query(
             `SELECT *

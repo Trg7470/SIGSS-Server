@@ -87,10 +87,9 @@ class Estadisticas {
 
         const [rows] = await mysqlPool.query(`
             SELECT
-                SUM(CASE WHEN cd.Primera_Vez = 1 THEN 1 ELSE 0 END) AS primera_vez,
-                SUM(CASE WHEN cd.Primera_Vez = 0 THEN 1 ELSE 0 END) AS subsecuente
-            FROM Consulta_Diagnosticos cd
-            INNER JOIN Consultas c ON c.Id_Consulta = cd.Consultas_Id_Consulta
+                SUM(CASE WHEN c.RT_Por_Motivo = 0 THEN 1 ELSE 0 END) AS primera_vez,
+                SUM(CASE WHEN c.RT_Por_Motivo = 1 THEN 1 ELSE 0 END) AS subsecuente
+            FROM Consultas c
             WHERE 1=1 ${where}
         `, [...f.valores, ...p.valores]);
 

@@ -5,9 +5,49 @@ const path = require('path');
 const { randomUUID } = require('crypto');
 const RUTAS = require('../../config/rutas');
 
+const RUTA_RECURSOS = path.join(__dirname, '../../recursos/imagenes');
+
+async function cargar_imagen(nombre) {
+    try {
+        return await fs.readFile(path.join(RUTA_RECURSOS, nombre));
+    } catch (error) {
+        return null;
+    }
+}
+
+function obtener_dimensiones_jpeg(buffer) {
+    let indice = 2;
+    while (indice < buffer.length - 9) {
+        if (buffer[indice] !== 0xff) {
+            indice++;
+            continue;
+        }
+        const marcador = buffer[indice + 1];
+        if (marcador >= 0xc0 && marcador <= 0xcf && marcador !== 0xc4 && marcador !== 0xc8 && marcador !== 0xcc) {
+            return {
+                alto: buffer.readUInt16BE(indice + 5),
+                ancho: buffer.readUInt16BE(indice + 7),
+            };
+        }
+        const longitud = buffer.readUInt16BE(indice + 2);
+        indice += 2 + longitud;
+    }
+    return null;
+}
+
+const ALTO_LOGO_PX = 40;
+
+function calcular_escala_logo(buffer) {
+    const dimensiones = obtener_dimensiones_jpeg(buffer);
+    if (!dimensiones || !dimensiones.alto) {
+        return { ScaleX: 0.25, ScaleY: 0.25 };
+    }
+    const escala = ALTO_LOGO_PX / dimensiones.alto;
+    return { ScaleX: escala, ScaleY: escala };
+}
+
 let excelizePromise = null;
 
-/** Inicializa (una sola vez) el módulo WASM de excelize-wasm. */
 function obtener_excelize() {
     if (!excelizePromise) {
         const { init } = require('excelize-wasm');
@@ -20,7 +60,6 @@ function obtener_excelize() {
     return excelizePromise;
 }
 
-/** excelize-wasm regresa { error: "..." } en vez de lanzar excepciones. */
 function verificar(resultado, mensaje) {
     if (resultado && resultado.error) {
         throw new Error(`${mensaje}: ${resultado.error}`);
@@ -29,7 +68,30 @@ function verificar(resultado, mensaje) {
 }
 
 const COLOR_INSTITUCIONAL = '104787';
-const COLOR_ENCABEZADO_TABLA = 'D9E6F2';
+const COLOR_BORDE = '9AA7B4';
+
+const MESES_ES = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+function parsear_fecha(fecha_iso) {
+    const [anio, mes, dia] = fecha_iso.split('-').map(Number);
+    return { anio, mes, dia };
+}
+
+function formatear_mes_texto(fecha_inicial) {
+    const { anio, mes } = parsear_fecha(fecha_inicial);
+    const nombre_mes = MESES_ES[mes - 1];
+    return `${nombre_mes.charAt(0).toUpperCase()}${nombre_mes.slice(1)} ${anio}`;
+}
+
+function formatear_fecha_texto(fecha_inicial, fecha_final) {
+    const inicio = parsear_fecha(fecha_inicial);
+    const fin = parsear_fecha(fecha_final);
+    const nombre_mes = MESES_ES[fin.mes - 1];
+    return `Del ${inicio.dia} de ${nombre_mes} al ${fin.dia} de ${nombre_mes}`;
+}
 
 const ETIQUETAS_METODOS = {
     oral: 'Oral',
@@ -59,10 +121,6 @@ const ETIQUETAS_DETECCIONES = {
     riesgo_osteoporosis: 'Riesgo de osteoporosis',
 };
 
-/**
- * Convierte los 9 resultados de EstadisticasService en bloques de
- * categoría/valor, en el mismo orden que se ven en la pantalla.
- */
 function armar_bloques(datos) {
     return [
         {
@@ -89,7 +147,7 @@ function armar_bloques(datos) {
         {
             titulo: 'Tendencia mensual',
             columnas: ['Mes', 'Total'],
-            filas: (datos.tendencia || []).map((r) => [r.mes, Number(r.total) || 0]),
+            filas: (datos.tendencia || []).map((r) => [formatear_mes_texto(r.mes), Number(r.total) || 0]),
             tipo_grafica: 'Line',
         },
         {
@@ -139,14 +197,72 @@ function armar_bloques(datos) {
     ];
 }
 
-/** Escribe un bloque (título + tabla + gráfica) y regresa la fila siguiente. */
+function generar_nombre_hoja(titulo) {
+    return titulo
+        .replace(/[\\/:?*\[\]]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 31);
+}
+
+function escribir_encabezado(f, hoja, datos, estilo_encabezado_principal, logos) {
+    verificar(f.SetCellValue(hoja, 'A1', 'SIGSS - Estadísticas'), 'Encabezado del reporte');
+    verificar(f.MergeCell(hoja, 'A1', 'C1'), 'Combinar encabezado principal');
+    verificar(
+        f.SetCellStyle(hoja, 'A1', 'G1', estilo_encabezado_principal),
+        'Estilo de encabezado principal'
+    );
+    verificar(f.SetRowHeight(hoja, 1, 36), 'Alto de fila del encabezado');
+    verificar(
+        f.SetCellValue(hoja, 'A2', `Mes: ${formatear_mes_texto(datos.fecha_inicial)}`),
+        'Mes del reporte'
+    );
+    verificar(
+        f.SetCellValue(hoja, 'A3', `Fecha: ${formatear_fecha_texto(datos.fecha_inicial, datos.fecha_final)}`),
+        'Periodo del reporte'
+    );
+    verificar(f.SetColWidth(hoja, 'A', 'A', 30), 'Ancho de columna A');
+    verificar(f.SetColWidth(hoja, 'B', 'B', 14), 'Ancho de columna B');
+
+    if (logos.sigss) {
+        verificar(
+            f.AddPictureFromBytes(hoja, 'D1', {
+                Extension: '.jpeg',
+                File: logos.sigss,
+                Format: { ...calcular_escala_logo(logos.sigss), LockAspectRatio: true, OffsetY: 4 },
+            }),
+            'Logo SIGSS'
+        );
+    }
+
+    if (logos.ssd) {
+        verificar(
+            f.AddPictureFromBytes(hoja, 'F1', {
+                Extension: '.jpeg',
+                File: logos.ssd,
+                Format: { ...calcular_escala_logo(logos.ssd), LockAspectRatio: true, OffsetY: 4 },
+            }),
+            'Logo Servicios de Salud Durango'
+        );
+    }
+
+    verificar(
+        f.SetPageLayout(hoja, { Orientation: 'landscape', FitToWidth: 1, FitToHeight: 0 }),
+        'Orientación de la página'
+    );
+    verificar(
+        f.SetSheetProps(hoja, { FitToPage: true }),
+        'Ajuste de la página'
+    );
+}
+
 function escribir_bloque(excelize, f, hoja, fila_inicio, bloque, estilos) {
     const { titulo, columnas, filas, tipo_grafica } = bloque;
 
     verificar(f.SetCellValue(hoja, `A${fila_inicio}`, titulo), `Título de "${titulo}"`);
-    verificar(f.MergeCell(hoja, `A${fila_inicio}`, `C${fila_inicio}`), `Combinar título de "${titulo}"`);
+    verificar(f.MergeCell(hoja, `A${fila_inicio}`, `B${fila_inicio}`), `Combinar título de "${titulo}"`);
     verificar(
-        f.SetCellStyle(hoja, `A${fila_inicio}`, `C${fila_inicio}`, estilos.titulo),
+        f.SetCellStyle(hoja, `A${fila_inicio}`, `B${fila_inicio}`, estilos.titulo),
         `Estilo de título de "${titulo}"`
     );
 
@@ -168,13 +284,19 @@ function escribir_bloque(excelize, f, hoja, fila_inicio, bloque, estilos) {
     const fila_datos_fin = fila_datos_inicio + filas_seguras.length - 1;
 
     verificar(
+        f.SetCellStyle(hoja, `A${fila_datos_inicio}`, `B${fila_datos_fin}`, estilos.celda_datos),
+        `Estilo de datos de "${titulo}"`
+    );
+
+    const ref_hoja = `'${hoja.replace(/'/g, "''")}'`;
+    verificar(
         f.AddChart(hoja, `E${fila_inicio}`, {
             Type: excelize[tipo_grafica],
             Series: [
                 {
-                    Name: `${hoja}!$B$${fila_encabezado}`,
-                    Categories: `${hoja}!$A$${fila_datos_inicio}:$A$${fila_datos_fin}`,
-                    Values: `${hoja}!$B$${fila_datos_inicio}:$B$${fila_datos_fin}`,
+                    Name: `${ref_hoja}!$B$${fila_encabezado}`,
+                    Categories: `${ref_hoja}!$A$${fila_datos_inicio}:$A$${fila_datos_fin}`,
+                    Values: `${ref_hoja}!$B$${fila_datos_inicio}:$B$${fila_datos_fin}`,
                 },
             ],
             Title: { Paragraph: [{ Text: titulo }] },
@@ -183,60 +305,76 @@ function escribir_bloque(excelize, f, hoja, fila_inicio, bloque, estilos) {
         `Gráfica de "${titulo}"`
     );
 
-    // Deja espacio suficiente para la tabla o la gráfica (~15 filas), lo que
-    // sea más alto, más un margen antes de la siguiente sección.
     const filas_ocupadas = Math.max(filas_seguras.length + 2, 15);
     return fila_inicio + filas_ocupadas + 3;
 }
 
-/**
- * Genera el reporte de Estadísticas (XLSX con tablas y gráficas) para el
- * periodo indicado.
- *
- * @param {object} datos - fecha_inicial, fecha_final y los 9 resultados ya
- *   obtenidos de EstadisticasService (por_modulo, por_medico,
- *   primera_subsecuente, tendencia, diagnosticos, medicamentos, metodos,
- *   bucal, detecciones).
- * @returns {Promise<object>} { mensaje, nombre_archivo, ruta_archivo }
- */
 async function generar_reporte_estadisticas(datos) {
     const excelize = await obtener_excelize();
 
     const f = verificar(excelize.NewFile(), 'Crear libro');
-    const hoja = 'Estadisticas';
-    verificar(f.SetSheetName('Sheet1', hoja), 'Nombrar hoja');
 
-    const { styleID: estilo_titulo } = verificar(
+    const BORDE_DELGADO = [
+        { Type: 'left', Color: COLOR_BORDE, Style: 1 },
+        { Type: 'top', Color: COLOR_BORDE, Style: 1 },
+        { Type: 'right', Color: COLOR_BORDE, Style: 1 },
+        { Type: 'bottom', Color: COLOR_BORDE, Style: 1 },
+    ];
+
+    const { style: estilo_encabezado_principal } = verificar(
         f.NewStyle({
-            font: { bold: true, size: 12, color: '#FFFFFF' },
-            fill: { type: 'pattern', pattern: 1, color: [`#${COLOR_INSTITUCIONAL}`] },
-            alignment: { horizontal: 'left', vertical: 'center' },
+            Font: { Bold: true, Size: 14, Color: 'FFFFFF' },
+            Fill: { Type: 'pattern', Pattern: 1, Color: [COLOR_INSTITUCIONAL] },
+            Alignment: { Horizontal: 'center', Vertical: 'center' },
+        }),
+        'Crear estilo de encabezado principal'
+    );
+    const { style: estilo_titulo } = verificar(
+        f.NewStyle({
+            Font: { Bold: true, Size: 12, Color: 'FFFFFF' },
+            Fill: { Type: 'pattern', Pattern: 1, Color: [COLOR_INSTITUCIONAL] },
+            Alignment: { Horizontal: 'center', Vertical: 'center' },
         }),
         'Crear estilo de título'
     );
-    const { styleID: estilo_encabezado_tabla } = verificar(
+    const { style: estilo_encabezado_tabla } = verificar(
         f.NewStyle({
-            font: { bold: true },
-            fill: { type: 'pattern', pattern: 1, color: [`#${COLOR_ENCABEZADO_TABLA}`] },
+            Font: { Bold: true, Color: 'FFFFFF' },
+            Fill: { Type: 'pattern', Pattern: 1, Color: [COLOR_INSTITUCIONAL] },
+            Alignment: { Horizontal: 'center', Vertical: 'center' },
+            Border: BORDE_DELGADO,
         }),
         'Crear estilo de encabezado de tabla'
     );
-
-    verificar(f.SetCellValue(hoja, 'A1', 'SIGSS - Estadísticas'), 'Encabezado del reporte');
-    verificar(
-        f.SetCellValue(hoja, 'A2', `Periodo: ${datos.fecha_inicial} a ${datos.fecha_final}`),
-        'Periodo del reporte'
+    const { style: estilo_celda_datos } = verificar(
+        f.NewStyle({
+            Alignment: { Vertical: 'center' },
+            Border: BORDE_DELGADO,
+        }),
+        'Crear estilo de celda de datos'
     );
-    verificar(f.SetColWidth(hoja, 'A', 'A', 30), 'Ancho de columna A');
-    verificar(f.SetColWidth(hoja, 'B', 'B', 14), 'Ancho de columna B');
 
-    let fila = 4;
-    for (const bloque of armar_bloques(datos)) {
-        fila = escribir_bloque(excelize, f, hoja, fila, bloque, {
+    const logos = {
+        sigss: await cargar_imagen('Logo_SIGSS.jpeg'),
+        ssd: await cargar_imagen('SSD_Servicios_Durango_Azul.jpeg'),
+    };
+
+    const bloques = armar_bloques(datos);
+    bloques.forEach((bloque, indice) => {
+        const nombre_hoja = generar_nombre_hoja(bloque.titulo);
+        if (indice === 0) {
+            verificar(f.SetSheetName('Sheet1', nombre_hoja), `Nombrar hoja "${nombre_hoja}"`);
+        } else {
+            verificar(f.NewSheet(nombre_hoja), `Crear hoja "${nombre_hoja}"`);
+        }
+
+        escribir_encabezado(f, nombre_hoja, datos, estilo_encabezado_principal, logos);
+        escribir_bloque(excelize, f, nombre_hoja, 5, bloque, {
             titulo: estilo_titulo,
             encabezado_tabla: estilo_encabezado_tabla,
+            celda_datos: estilo_celda_datos,
         });
-    }
+    });
 
     const { buffer, error } = f.WriteToBuffer();
     if (error) {

@@ -49,24 +49,11 @@ module.exports = {
     indigena: { columna: 'indigena', booleano: true },
 
     // --- Mediciones ---
-    // La celda de la plantilla queda combinada en una sola (M, las 4 filas
-    // del bloque), con las etiquetas "Peso"/"Talla" impresas aparte en la
-    // columna N (dos sub-filas). Para que cada valor quede a la altura de
-    // su etiqueta se escriben en líneas separadas (salto de línea) en vez
-    // de fusionarlos en un solo renglón con "/". Si falta uno de los dos,
-    // se muestra solo el que haya.
-    peso_talla: {
-        calcular: (fila) => {
-            const partes = [];
-            if (fila.peso !== null && fila.peso !== undefined) {
-                partes.push(`${fila.peso} Kg`);
-            }
-            if (fila.talla !== null && fila.talla !== undefined) {
-                partes.push(`${fila.talla} cm`);
-            }
-            return partes.length ? partes.join('\n') : undefined;
-        },
-    },
+    // Peso y Talla van cada uno en su propia celda (columna N de la
+    // plantilla, con_titulo en salud_bucal.config.js), así que van
+    // separados, no combinados en un solo texto.
+    peso: { columna: 'peso' },
+    talla: { columna: 'talla' },
     cintura: { columna: 'cintura' },
     presion_diastolica: { columna: 'presion_diastolica' },
     presion_sistolica: { columna: 'presion_sistolica' },

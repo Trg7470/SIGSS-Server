@@ -84,11 +84,14 @@ module.exports = {
             migrante: campo('L'),
 
             // Mediciones
-            // La plantilla solo trae UNA celda combinada (M) para peso y
-            // talla juntos; las etiquetas "Peso"/"Talla" están impresas
-            // aparte, en la columna N. El valor se escribe combinado,
-            // ej. "68 Kg / 165 cm" (ver salud_bucal.mapeo.js).
-            peso_talla: campo('M'),
+            // Peso y Talla van cada uno en su propia celda de la columna N,
+            // que ya trae impresa la etiqueta ("Peso" en la fila 0, "Talla"
+            // en la fila 2 del bloque) — mismo mecanismo que Peso/Talla en
+            // Detecciones: con_titulo conserva esa etiqueta junto al valor.
+            // (La columna M es una celda combinada aparte, sin relación con
+            // estas etiquetas; no se usa para Peso/Talla.)
+            peso: campo('N', 0, con_titulo),
+            talla: campo('N', 2, con_titulo),
             cintura: campo('O'),
             presion_diastolica: campo('P', 0, con_titulo),
             presion_sistolica: campo('P', 2, con_titulo),

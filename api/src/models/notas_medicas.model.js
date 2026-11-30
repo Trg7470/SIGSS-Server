@@ -1,7 +1,6 @@
 const { mysqlPool } = require('../config/mysql');
 
 class NotasMedicas {
-    /** Busca si ya existe una nota médica para esta consulta (son 1:1). */
     static async buscar_por_consulta(Id_Consulta, connection = mysqlPool) {
         const [filas] = await connection.query(
             `SELECT Id_Nota_Medica FROM Notas_Medicas WHERE Consultas_Id_Consulta = ? LIMIT 1`,

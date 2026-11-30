@@ -1,7 +1,6 @@
 const { mysqlPool } = require('../config/mysql');
 
 class EnfermedadesCardiometabolicas {
-    /** Bloque "Enfermedades cardiometabólicas". Opcional, igual que las demás. */
     static async registrar(data, connection = mysqlPool) {
         const [result] = await connection.query(
             `INSERT INTO Enfermedades_Cardiometabolicas

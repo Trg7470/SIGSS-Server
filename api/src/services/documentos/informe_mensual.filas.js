@@ -1,30 +1,9 @@
 'use strict';
 
-/**
- * Definición de filas del Informe Mensual, por módulo.
- *
- * Mismo criterio que detecciones.config.js / mapeo.js, pero aquí no hay una
- * plantilla xlsx oficial que abrir (como Bitácora, este informe se genera
- * de cero con generar_xls_informe_mensual.service.js), así que en vez de
- * una celda, cada "variable" lleva una `clave` corta que es la llave que
- * debe traer el objeto de totales calculado por SQL (un valor por clave,
- * filtrado por módulo + mes + año + unidad).
- *
- * tipo:
- *   'seccion'    -> encabezado de bloque (fondo azul fuerte, en negritas)
- *   'subseccion' -> encabezado de subgrupo (fondo azul claro, cursiva)
- *   'variable'   -> fila de dato, con `clave` para buscar su total
- *
- * Las filas 'seccion'/'subseccion' no necesitan `clave` (no llevan valor).
- */
-
 const seccion = (texto) => ({ tipo: 'seccion', texto });
 const subseccion = (texto) => ({ tipo: 'subseccion', texto });
 const variable = (texto, clave) => ({ tipo: 'variable', texto, clave });
 
-// --------------------------------------------------------------------
-// PLANIFICACIÓN FAMILIAR
-// --------------------------------------------------------------------
 const METODOS_PF = [
     ['Oral', 'oral'],
     ['Inyectable mensual', 'iny_mensual'],
@@ -57,9 +36,6 @@ const FILAS_PLANIFICACION_FAMILIAR = [
     variable('Otras atenciones (Servicios Amigables SSRA)', 'pf_otras_atenciones_ssra'),
 ];
 
-// --------------------------------------------------------------------
-// DETECCIONES
-// --------------------------------------------------------------------
 const par_si_no = (etiqueta, clave) => ([
     variable(`${etiqueta} — Sí`, `${clave}_si`),
     variable(`${etiqueta} — No`, `${clave}_no`),
@@ -166,9 +142,6 @@ const FILAS_DETECCIONES = [
     ...par_si_no('Probable TB por estudio', 'det_probable_tb'),
 ];
 
-// --------------------------------------------------------------------
-// SALUD BUCAL
-// --------------------------------------------------------------------
 const FILAS_SALUD_BUCAL = [
     seccion('ATENCIÓN PREVENTIVA'),
     variable('Detección de placa bacteriana', 'sb_deteccion_placa'),
@@ -202,9 +175,6 @@ const FILAS_SALUD_BUCAL = [
     variable('Orientación de salud otorgada', 'sb_orientacion_salud'),
 ];
 
-// --------------------------------------------------------------------
-// CONSULTA EXTERNA
-// --------------------------------------------------------------------
 const FILAS_CONSULTA_EXTERNA = [
     seccion('EMBARAZO Y PUERPERIO (oficial SINBA)'),
     subseccion('Ingresos por antecedente personal patológico'),

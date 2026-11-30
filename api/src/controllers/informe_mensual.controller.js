@@ -2,14 +2,6 @@ const fs = require('fs');
 const InformeMensual = require('../models/informe_mensual.model');
 const { generar_xls_informe_mensual, MODULOS } = require('../services/documentos/generar_xls_informe_mensual.service');
 
-/**
- * SIGSS | Controlador de Informe Mensual (reportes)
- *
- * Mismo patrón que BitacoraController: valida parámetros de la query,
- * arma los metadatos del encabezado, pide los totales al modelo y
- * genera el archivo con el servicio, para finalmente mandarlo con
- * res.download().
- */
 class InformeMensualController {
     static async exportar(req, res) {
         try {
@@ -30,8 +22,6 @@ class InformeMensualController {
                 return res.status(400).json({ mensaje: 'El mes debe ser un número entre 1 y 12.' });
             }
 
-            // Si no se especifica unidad, se usa la unidad del usuario en sesión
-            // (igual que el resto de los módulos de captura).
             const idUnidad = id_unidad ? parseInt(id_unidad, 10) : req.session?.usuario?.Id_Unidad;
             if (!idUnidad) {
                 return res.status(400).json({ mensaje: 'No se pudo determinar la unidad.' });
@@ -55,9 +45,6 @@ class InformeMensualController {
                 mes_nombre: NOMBRES_MES[mesNum - 1],
                 mes: mesNum,
                 anio: anioNum,
-                // El nombre del responsable viene del usuario guardado en
-                // sessionStorage en el navegador (no hay sesión de usuario
-                // en el servidor), así que llega ya armado desde el front.
                 responsable: responsable || '',
             };
 

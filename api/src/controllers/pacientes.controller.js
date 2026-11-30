@@ -1,13 +1,11 @@
 const Pacientes = require('../models/pacientes.model');
 
-// Columnas de Pacientes que se permite modificar desde el formulario de edición.
 const COLUMNAS_PACIENTE = [
     'Nombre', 'Apellido_Paterno', 'Apellido_Materno', 'Fecha_Nacimiento',
     'Entidad_Nacimiento', 'Pais_Nacimiento', 'Curp', 'Sexo',
     'Es_Afromexicano', 'Es_Indigena', 'Es_Migrante', 'Expediente'
 ];
 
-// Traduce un error de llave duplicada de MySQL a un mensaje entendible.
 function mensaje_duplicado(error) {
     const llave = error.message.toLowerCase();
 

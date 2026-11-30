@@ -2,10 +2,6 @@ const router = require('express').Router();
 const PacientesController = require('../controllers/pacientes.controller');
 const { verificarToken, verificarRol } = require('../middleware/auth.middleware');
 
-// Médico (1), Personal administrativo (2) y Administrador (3) pueden
-// consultar pacientes. Solo Médico y Personal administrativo pueden
-// registrar o modificar. Jefe de Jurisdicción (4) queda fuera por completo.
-
 router.post(
     '/buscar',
     verificarToken,

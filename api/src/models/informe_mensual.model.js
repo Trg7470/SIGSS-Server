@@ -1,14 +1,5 @@
 const { mysqlPool } = require('../config/mysql');
 
-/**
- * SIGSS | Modelo de Informe Mensual (reportes)
- *
- * Sigue el mismo patrón que bitacora.model.js: toda la lógica de
- * agregación vive en las vistas de MySQL (vista_informe_mensual_*);
- * este modelo solo selecciona la fila ya calculada para la unidad,
- * módulo, mes y año solicitados.
- */
-
 const VISTAS_POR_MODULO = {
     planificacion_familiar: 'vista_informe_mensual_planificacion_familiar',
     detecciones: 'vista_informe_mensual_detecciones',
@@ -17,12 +8,6 @@ const VISTAS_POR_MODULO = {
 };
 
 class InformeMensual {
-    /**
-     * Obtiene los valores agregados de un módulo para una unidad/mes/año.
-     * Si no hubo consultas capturadas en ese periodo, la vista no regresa
-     * fila: en ese caso se responde un objeto vacío (el servicio de Excel
-     * deja todas las celdas en blanco, no truena).
-     */
     static async calcularTotales(modulo, idUnidad, anio, mes) {
         const vista = VISTAS_POR_MODULO[modulo];
         if (!vista) {

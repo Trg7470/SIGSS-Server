@@ -10,34 +10,21 @@ const { promisify } = require('util');
 const RUTAS = require('../../config/rutas');
 const ejecutar_archivo = promisify(execFile);
 
-
-/**
- * Convierte un archivo XLSX a PDF.
- *
- * Valida el archivo de entrada y elimina el PDF incompleto
- * si la conversión o la validación del resultado fallan.
- *
- * @param {string} ruta_excel - Ruta del archivo XLSX de origen.
- * @returns {Promise<object>} Información del PDF generado.
- */
 async function generar_pdf(ruta_excel) {
     let ruta_pdf;
     let conversion_iniciada = false;
     let perfil_libre_office;
     try {
-        // Validar la ruta recibida.
         if (
             typeof ruta_excel !== 'string' ||
             !ruta_excel.trim()
         ) {
             throw new Error('Debe proporcionar una ruta de Excel válida.');
         }
-        // Resolver las rutas reales del archivo y del directorio autorizado.
         const ruta_real_excel = await fs.realpath(ruta_excel);
         const ruta_real_temporales = await fs.realpath(RUTAS.temporales_excel);
         const ruta_relativa = path.relative(ruta_real_temporales, ruta_real_excel);
 
-        // Aceptar únicamente archivos dentro de la carpeta temporal XLSX.
         if (
             ruta_relativa === '..' ||
             ruta_relativa.startsWith(`..${path.sep}`) ||
@@ -46,7 +33,6 @@ async function generar_pdf(ruta_excel) {
             throw new Error('El archivo Excel está fuera del directorio autorizado.');
         }
 
-        // Verificar la extensión y el tipo del archivo.
         if (
             path.extname(ruta_real_excel).toLowerCase() !== '.xlsx'
         ) {
@@ -58,13 +44,11 @@ async function generar_pdf(ruta_excel) {
         if (!informacion_excel.isFile()) {
             throw new Error('El archivo Excel no es válido.');
         }
-        // Preparar la carpeta de salida.
         await fs.mkdir(
             RUTAS.temporales_pdf,
             { recursive: true }
         );
 
-        // Determinar el nombre esperado del PDF.
         const nombre_archivo =
             `${path.basename(
                 ruta_real_excel,
@@ -76,12 +60,8 @@ async function generar_pdf(ruta_excel) {
             nombre_archivo
         );
 
-        // Ejecutar LibreOffice para convertir el documento.
         conversion_iniciada = true;
 
-        // Cada conversión usa su propio perfil de LibreOffice. Con el perfil
-        // compartido, dos conversiones simultáneas se estorban y una falla
-        // sin generar el PDF.
         perfil_libre_office = path.join(os.tmpdir(), `lo-perfil-${randomUUID()}`);
 
         await ejecutar_archivo(
@@ -101,7 +81,6 @@ async function generar_pdf(ruta_excel) {
             }
         );
 
-        // Confirmar que el PDF se haya generado correctamente.
         const informacion_pdf = await fs.stat(ruta_pdf);
 
         if (
@@ -120,13 +99,10 @@ async function generar_pdf(ruta_excel) {
         };
 
     } catch (error) {
-        // Si la conversión falló, intentar limpiar el PDF resultante.
         if (conversion_iniciada && ruta_pdf) {
             try {
                 await fs.unlink(ruta_pdf);
             } catch (error_limpieza) {
-                // El archivo puede no existir si LibreOffice falló
-                // antes de generar el resultado.
                 if (error_limpieza.code !== 'ENOENT') {
                     console.error(
                         '[Limpieza de PDF temporal]',
@@ -145,7 +121,6 @@ async function generar_pdf(ruta_excel) {
             `No fue posible generar el PDF: ${error.message}`
         );
     } finally {
-        // Eliminar el perfil temporal de LibreOffice.
         if (perfil_libre_office) {
             await fs.rm(perfil_libre_office, { recursive: true, force: true })
                 .catch(() => {});
